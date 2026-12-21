@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ระบบแจ้งซ่อม SCiEE</title>
+<meta name="description" content="ระบบแจ้งซ่อม คณะวิทยาศาสตร์ พลังงานและสิ่งแวดล้อม มจพ. วิทยาเขตระยอง">
+<meta name="theme-color" content="#1f4e8c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="แจ้งซ่อม SCiEE">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
+<script src="config.js"></script>
+<style>
+  :root { --brand:#1f4e8c; --brand-soft:#e8eef7; --ink:#1d2433; --muted:#5f6b7a; --line:#dde2e8; --bg:#f4f6f9; --ok:#1e7a46; --ok-soft:#e3f3ea; --bad:#b42318; --bad-soft:#fdecea; --warn:#a15c00; --warn-soft:#fff4e0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Sarabun, Tahoma, sans-serif; color:var(--ink); background:var(--bg); font-size:16px; line-height:1.55;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  main { max-width:520px; margin:0 auto; padding:20px 16px 40px; }
+  .hero { text-align:center; padding:8px 0 4px; }
+  .hero img { width:132px; height:132px; border-radius:28px; box-shadow:0 6px 24px rgba(31,78,140,.18); background:#fff; }
+  h1 { font-size:24px; margin:14px 0 2px; }
+  .sub { color:var(--muted); margin:0 0 18px; font-size:15px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:14px; }
+  .card h2 { font-size:17px; margin:0 0 8px; }
+  .btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; border:0; border-radius:12px; padding:14px 16px; font:inherit; font-weight:600;
+    font-size:17px; cursor:pointer; text-decoration:none; background:var(--brand); color:#fff; }
+  .btn + .btn { margin-top:10px; }
+  .btn.ghost { background:#fff; color:var(--brand); border:1.5px solid var(--brand); }
+  .btn.soft { background:var(--brand-soft); color:var(--brand); }
+  .btn:disabled { opacity:.55; cursor:default; }
+  .btn small { font-weight:400; font-size:14px; opacity:.9; }
+  .row { display:flex; gap:10px; align-items:center; }
+  label.f { display:block; font-size:14px; color:var(--muted); margin:8px 0 4px; }
+  input[type=text] { width:100%; font:inherit; font-size:26px; letter-spacing:6px; text-align:center; padding:10px; border:1.5px solid var(--line); border-radius:12px; }
+  input:focus-visible, .btn:focus-visible, a:focus-visible { outline:3px solid #9cb9e3; outline-offset:2px; }
+  .muted { color:var(--muted); } .fs { font-size:14px; }
+  .msg { border-radius:10px; padding:10px 12px; font-size:15px; margin-top:10px; }
+  .msg.ok { background:var(--ok-soft); color:var(--ok); } .msg.bad { background:var(--bad-soft); color:var(--bad); } .msg.info { background:var(--brand-soft); color:var(--brand); } .msg.warn { background:var(--warn-soft); color:var(--warn); }
+  ol { padding-left:20px; margin:8px 0; } ol li { margin-bottom:4px; }
+  .chk { display:flex; gap:8px; align-items:center; margin-top:12px; font-size:15px; }
+  .chk input { width:18px; height:18px; }
+  .qr { display:flex; justify-content:center; margin:10px 0 4px; line-height:0; }
+  .qr img, .qr canvas { width:160px; height:160px; }
+  .opening { position:fixed; inset:0; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; z-index:5; text-align:center; padding:20px; }
+  .opening img { width:96px; height:96px; }
+  .opening a { color:var(--brand); }
+  footer { text-align:center; color:var(--muted); font-size:13px; margin-top:20px; }
+  [hidden] { display:none !important; }
+  details.fold > summary { list-style:none; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  details.fold > summary::-webkit-details-marker { display:none; }
+  details.fold > summary h2 { margin:0; }
+  details.fold[open] > summary { margin-bottom:10px; }
+  .fold-hint { color:var(--muted); font-size:14px; white-space:nowrap; }
+  .fold-hint::after { content:'▸ แสดง'; margin-left:6px; }
+  details.fold[open] .fold-hint::after { content:'▾ ซ่อน'; }
+  details.fold > summary:focus-visible { outline:3px solid #9cb9e3; outline-offset:4px; border-radius:8px; }
+  .fold-hint.on { color:var(--ok); font-weight:600; }
+</style>
+</head>
+<body>
+<div class="opening" id="opening" hidden>
+  <img src="icons/icon-192.png" alt="">
+  <div><b id="openingText">กำลังเปิดระบบ…</b></div>
+  <a href="?home=1" id="stay">อยู่ที่หน้านี้</a>
+</div>
+<main>
+  <div class="hero">
+    <img src="icons/icon-512.png" alt="ไอคอนระบบแจ้งซ่อม SCiEE" width="132" height="132">
+    <h1>ระบบแจ้งซ่อม SCiEE</h1>
+    <p class="sub">คณะวิทยาศาสตร์ พลังงานและสิ่งแวดล้อม มจพ. วิทยาเขตระยอง</p>
+  </div>
+
+  <div class="card">
+    <a class="btn" id="goPublic" href="#">แจ้งซ่อม / ติดตามสถานะ</a>
+    <a class="btn ghost" id="goStaff" href="#">เจ้าหน้าที่ เข้าสู่ระบบ</a>
+    <label class="chk"><input type="checkbox" id="remember"> เปิดแอปครั้งต่อไป ให้เข้าหน้าที่เลือกทันที</label>
+    <div class="msg warn" id="cfgWarn" hidden>ผู้ดูแลระบบยังไม่ได้ใส่ลิงก์ระบบในไฟล์ config.js</div>
+  </div>
+
+  <div class="card" id="installCard" hidden>
+    <h2>ติดตั้งแอปลงมือถือ</h2>
+    <div id="installAndroid" hidden><button class="btn soft" id="installBtn" type="button">ติดตั้งแอป SCiEE</button></div>
+    <div id="installIOS" hidden>
+      <ol class="fs"><li>เปิดหน้านี้ด้วย <b>Safari</b></li><li>กดปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรขึ้น)</li><li>เลือก <b>เพิ่มไปยังหน้าจอโฮม</b> แล้วกด <b>เพิ่ม</b></li>
+        <li>เปิดแอปจากไอคอน SCiEE บนหน้าจอ</li></ol>
+    </div>
+    <p class="muted fs" id="installOther" hidden>ในเมนูของเบราว์เซอร์ เลือก "ติดตั้งแอป" หรือ "เพิ่มไปยังหน้าจอหลัก"</p>
+  </div>
+
+  <details class="card fold" id="pushCard">
+    <summary><h2>แจ้งเตือนบนเครื่องนี้ <span class="muted fs" style="font-weight:400">(สำหรับเจ้าหน้าที่)</span></h2><span class="fold-hint" id="pushState"></span></summary>
+    <div id="pushOn" hidden>
+      <div class="msg ok" id="pushOnText"></div>
+      <button class="btn ghost" id="pushTest" type="button" style="margin-top:10px">ทดสอบแสดงแจ้งเตือน</button>
+      <button class="btn ghost" id="pushOff" type="button">หยุดรับแจ้งเตือนบนเครื่องนี้</button>
+    </div>
+    <div id="pushSetup">
+      <p class="fs muted" style="margin:0 0 6px">ขอรหัส 6 หลักในระบบ: กดกระดิ่ง → <b>ตั้งค่าแจ้งเตือนบนมือถือ</b></p>
+      <label class="f" for="code">รหัสผูกเครื่อง</label>
+      <input type="text" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000000">
+      <button class="btn" id="pushBtn" type="button" style="margin-top:12px">เปิดรับแจ้งเตือน</button>
+    </div>
+    <div class="msg" id="pushMsg" hidden role="status"></div>
+  </details>
+
+  <details class="card fold">
+    <summary><h2>แชร์แอปนี้</h2><span class="fold-hint"></span></summary>
+    <div class="qr" id="qr" aria-label="QR สำหรับเปิดแอป"></div>
+    <button class="btn soft" id="shareBtn" type="button">แชร์ลิงก์แอป</button>
+  </details>
+  <footer>ยังใช้งานผ่านเบราว์เซอร์ได้ตามปกติ</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script>
+(function () {
+  const C = self.SCIEE || {};
+  const $ = s => document.querySelector(s);
+  const q = new URLSearchParams(location.search);
+  const base = location.origin + location.pathname.replace(/index\.html$/, '');
+  const ua = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+  const msg = (cls, text) => { const m = $('#pushMsg'); m.className = 'msg ' + cls; m.textContent = text; m.hidden = !text; };
+
+  // กดจากแจ้งเตือน: เปิดใบแจ้งซ่อมในระบบเจ้าหน้าที่ทันที
+  if (q.get('t') && C.STAFF_URL) { location.replace(C.STAFF_URL + '#/ticket/' + encodeURIComponent(q.get('t'))); return; }
+
+  const urls = { public: C.PUBLIC_URL, staff: C.STAFF_URL };
+  const isExec = u => /^https:\/\/script\.google\.com\/.+\/exec$/.test(String(u || '').trim());
+  if (!isExec(C.PUBLIC_URL) || !isExec(C.STAFF_URL)) {
+    $('#cfgWarn').hidden = false;
+    $('#cfgWarn').textContent = 'config.js: ' + [!isExec(C.PUBLIC_URL) && 'PUBLIC_URL', !isExec(C.STAFF_URL) && 'STAFF_URL'].filter(Boolean).join(' และ ') +
+      ' ต้องเป็นลิงก์ Apps Script ที่ขึ้นต้น https://script.google.com/ และลงท้าย /exec';
+  }
+  $('#goPublic').href = C.PUBLIC_URL || '#';
+  $('#goStaff').href = C.STAFF_URL || '#';
+  const pref = store.get('sciee_open');
+  $('#remember').checked = !!pref;
+  const go = which => e => {
+    if (!urls[which]) { e.preventDefault(); return; }
+    if ($('#remember').checked) store.set('sciee_open', which);
+  };
+  $('#goPublic').onclick = go('public');
+  $('#goStaff').onclick = go('staff');
+  $('#remember').onchange = e => { if (!e.target.checked) store.set('sciee_open', null); };
+
+  // ตัวเลขบนไอคอนแอป: ถามจำนวนงานที่ถึงตาล่าสุดทุกครั้งที่เปิดแอป
+  const setBadge = n => { n = Number(n) || 0; if (!('setAppBadge' in navigator)) return; (n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => null); };
+  const savedPush = (() => { try { return JSON.parse(store.get('sciee_push') || 'null'); } catch (e) { return null; } })();
+  const badgeDone = (savedPush && savedPush.token && isExec(C.PUBLIC_URL))
+    ? fetch(C.PUBLIC_URL.trim(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'badge', token: savedPush.token }) })
+        .then(r => r.json()).then(j => { if (j && j.ok) setBadge(j.count); }).catch(() => null)
+    : Promise.resolve();
+
+  // เปิดแอปแล้วเข้าหน้าที่เลือกไว้ทันที (ยกเว้นมาจากลิงก์ผูกเครื่อง หรือกด "อยู่ที่หน้านี้")
+  if (pref && urls[pref] && !q.get('pair') && !q.get('home')) {
+    $('#openingText').textContent = pref === 'staff' ? 'กำลังเปิดระบบเจ้าหน้าที่…' : 'กำลังเปิดระบบแจ้งซ่อม…';
+    $('#opening').hidden = false;
+    Promise.race([badgeDone.then(() => new Promise(r => setTimeout(r, 300))), new Promise(r => setTimeout(r, 1500))])
+      .then(() => location.replace(urls[pref]));
+  }
+
+  // ติดตั้งแอป
+  let deferred = null;
+  if (!standalone) {
+    $('#installCard').hidden = false;
+    if (isIOS) $('#installIOS').hidden = false; else $('#installOther').hidden = false;
+  }
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('#installAndroid').hidden = false; $('#installOther').hidden = true; });
+  $('#installBtn').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $('#installAndroid').hidden = true; };
+  addEventListener('appinstalled', () => { $('#installCard').hidden = true; });
+
+  // service worker (ใช้ทั้งรับแจ้งเตือนและเปิดแอปเร็วขึ้น)
+  let swReg = null;
+  const swReady = 'serviceWorker' in navigator
+    ? navigator.serviceWorker.register('firebase-messaging-sw.js', { scope: './' }).then(r => (swReg = r)).catch(() => null)
+    : Promise.resolve(null);
+
+  // แจ้งเตือน
+  if (q.get('pair')) { $('#code').value = q.get('pair').replace(/\D/g, '').slice(0, 6); $('#pushCard').open = true; }
+  const saved = (() => { try { return JSON.parse(store.get('sciee_push') || 'null'); } catch (e) { return null; } })();
+  const showOn = s => { $('#pushOn').hidden = false; $('#pushSetup').hidden = true; $('#pushOnText').textContent = 'เครื่องนี้รับแจ้งเตือนของ ' + s.name + ' แล้ว';
+    $('#pushState').textContent = 'เปิดอยู่'; $('#pushState').classList.add('on'); };
+  const pushSupported = 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;
+  if (saved && pushSupported && Notification.permission === 'granted') showOn(saved);
+  if (!pushSupported) {
+    $('#pushBtn').disabled = true;
+    msg(isIOS && !standalone ? 'info' : 'warn', isIOS && !standalone
+      ? 'iPhone/iPad: ต้องติดตั้งแอปลงหน้าจอโฮมก่อน (ขั้นตอนด้านบน) แล้วเปิดจากไอคอน จึงจะเปิดรับแจ้งเตือนได้ (iOS 16.4 ขึ้นไป)'
+      : 'เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน ลองใช้ Chrome, Edge หรือ Safari รุ่นใหม่');
+  } else if (!isExec(C.PUBLIC_URL)) {
+    $('#pushBtn').disabled = true;
+    msg('warn', 'เปิดรับแจ้งเตือนไม่ได้: PUBLIC_URL ใน config.js ต้องเป็นลิงก์ /exec ของ Deployment สาธารณะของระบบแจ้งซ่อม (ไม่ใช่ลิงก์หน้าแอป)');
+  } else if (!/^[A-Za-z0-9_-]{80,100}$/.test(String(C.VAPID_KEY || '').trim())) {
+    $('#pushBtn').disabled = true;
+    msg('warn', 'VAPID_KEY ใน config.js รูปแบบไม่ถูกต้อง (ต้องเป็น Key pair จาก Cloud Messaging ยาวประมาณ 87 ตัว ไม่มีเว้นวรรค)');
+  } else if (!C.firebase || !C.firebase.apiKey) {
+    $('#pushBtn').disabled = true;
+    msg('warn', 'ผู้ดูแลระบบยังตั้งค่าการแจ้งเตือนไม่ครบ (Firebase ใน config.js)');
+  }
+  const platform = () => {
+    const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : 'อุปกรณ์';
+    const br = /Edg\//.test(ua) ? 'Edge' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Safari/.test(ua) ? 'Safari' : '';
+    return os + (standalone ? ' · แอป' : br ? ' · ' + br : '');
+  };
+  let fb = null;
+  async function messaging() {
+    if (fb) return fb;
+    const app = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+    const m = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js');
+    const inst = m.getMessaging(app.initializeApp(C.firebase));
+    m.onMessage(inst, p => { // ตอนเปิดแอปอยู่: แสดงแจ้งเตือนเอง
+      const n = p.notification || {};
+      if (p.data && p.data.badge !== undefined) setBadge(p.data.badge);
+      if (swReg) swReg.showNotification(n.title || 'SCiEE', { body: n.body || '', icon: 'icons/icon-192.png', tag: (p.data && p.data.ticketId) || 'mrr', data: { url: (p.data && p.data.url) || base } });
+    });
+    fb = { m: m, inst: inst };
+    return fb;
+  }
+  async function post(body) {
+    let r;
+    try { r = await fetch(C.PUBLIC_URL.trim(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' }); }
+    catch (e) { throw new Error('เชื่อมต่อระบบแจ้งซ่อมไม่ได้ ตรวจสอบอินเทอร์เน็ต หรือ PUBLIC_URL ใน config.js'); }
+    const text = await r.text();
+    try { return JSON.parse(text); }
+    catch (e) { throw new Error('ระบบแจ้งซ่อมตอบกลับไม่ถูกต้อง: ตรวจว่า PUBLIC_URL เป็นลิงก์ /exec ของ Deployment สาธารณะ (Who has access: Anyone) และ Deploy เวอร์ชันใหม่ที่มี Code.gs ล่าสุดแล้ว'); }
+  }
+  $('#code').oninput = e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); };
+  $('#pushBtn').onclick = async () => {
+    const code = $('#code').value.replace(/\D/g, '');
+    if (code.length !== 6) { msg('bad', 'กรุณากรอกรหัส 6 หลักจากระบบ'); $('#code').focus(); return; }
+    const btn = $('#pushBtn'); btn.disabled = true; btn.textContent = 'กำลังเปิดรับแจ้งเตือน…'; msg('', '');
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') throw new Error('ยังไม่ได้อนุญาตการแจ้งเตือน กรุณาอนุญาตในการตั้งค่าของเบราว์เซอร์หรือมือถือ แล้วลองใหม่');
+      const reg = await swReady;
+      if (!reg) throw new Error('เบราว์เซอร์นี้ติดตั้งตัวรับแจ้งเตือนไม่ได้');
+      await navigator.serviceWorker.ready;
+      const f = await messaging();
+      let token;
+      try { token = await f.m.getToken(f.inst, { vapidKey: C.VAPID_KEY.trim(), serviceWorkerRegistration: reg }); }
+      catch (e) { throw new Error('ขอรหัสเครื่องจาก Firebase ไม่สำเร็จ (' + (e.code || e.message) + ') ตรวจค่า firebase และ VAPID_KEY ใน config.js'); }
+      if (!token) throw new Error('ขอรหัสเครื่องจาก Firebase ไม่สำเร็จ');
+      const res = await post({ action: 'registerPush', code: code, token: token, platform: platform() });
+      if (!res.ok) throw new Error(res.error || 'ลงทะเบียนไม่สำเร็จ');
+      const s = { name: res.name, token: token, at: Date.now() };
+      store.set('sciee_push', JSON.stringify(s));
+      showOn(s); msg('ok', 'เรียบร้อย เครื่องนี้จะได้รับแจ้งเตือนเมื่อมีงานที่ถึงตาคุณ');
+      post({ action: 'badge', token: token }).then(j => { if (j && j.ok) setBadge(j.count); }).catch(() => null);
+    } catch (e) {
+      msg('bad', e.message || String(e));
+    } finally { btn.disabled = false; btn.textContent = 'เปิดรับแจ้งเตือน'; }
+  };
+  $('#pushTest').onclick = async () => {
+    const reg = await swReady;
+    if (reg && Notification.permission === 'granted') reg.showNotification('ทดสอบแจ้งเตือน SCiEE', { body: 'เครื่องนี้แสดงแจ้งเตือนได้', icon: 'icons/icon-192.png', tag: 'test', data: { url: base } });
+    else msg('bad', 'ยังไม่ได้อนุญาตการแจ้งเตือนบนเครื่องนี้');
+  };
+  $('#pushOff').onclick = async () => {
+    const s = (() => { try { return JSON.parse(store.get('sciee_push') || 'null'); } catch (e) { return null; } })();
+    try { if (s && s.token) await post({ action: 'unregisterPush', token: s.token }); const f = await messaging(); await f.m.deleteToken(f.inst); } catch (e) { /* ลบฝั่งเครื่องต่อ */ }
+    store.set('sciee_push', null); setBadge(0);
+    $('#pushOn').hidden = true; $('#pushSetup').hidden = false; msg('info', 'หยุดรับแจ้งเตือนบนเครื่องนี้แล้ว');
+    $('#pushState').textContent = ''; $('#pushState').classList.remove('on');
+  };
+
+  // แชร์
+  addEventListener('load', () => { try { new QRCode($('#qr'), { text: base, width: 160, height: 160, correctLevel: QRCode.CorrectLevel.M }); } catch (e) { $('#qr').hidden = true; } });
+  $('#shareBtn').onclick = async () => {
+    const data = { title: 'ระบบแจ้งซ่อม SCiEE', text: 'แจ้งซ่อมและติดตามสถานะ คณะวิทยาศาสตร์ พลังงานและสิ่งแวดล้อม', url: base };
+    if (navigator.share) { try { await navigator.share(data); } catch (e) {} return; }
+    try { await navigator.clipboard.writeText(base); $('#shareBtn').textContent = 'คัดลอกลิงก์แล้ว'; setTimeout(() => $('#shareBtn').textContent = 'แชร์ลิงก์แอป', 2000); }
+    catch (e) { prompt('คัดลอกลิงก์นี้', base); }
+  };
+})();
+</script>
+</body>
+</html>
