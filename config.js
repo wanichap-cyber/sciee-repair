@@ -5,9 +5,9 @@
  */
 self.SCIEE = {
   // ลิงก์ /exec ของ Deployment สาธารณะ (Who has access: Anyone) ใช้แจ้งซ่อม ติดตามสถานะ และลงทะเบียนแจ้งเตือน
-  PUBLIC_URL: '',
+  PUBLIC_URL: 'https://wanichap-cyber.github.io/sciee-repair/',
   // ลิงก์ /exec ของ Deployment เจ้าหน้าที่ (Anyone within sciee.kmutnb.ac.th)
-  STAFF_URL: '',
+  STAFF_URL: 'https://script.google.com/macros/s/AKfycbw0g09eea_42sQpLDLu0a-gfyNnop4HwF7c20dMHxY6O6T3Cro5zZo7qy9QqwSJjDDJ/exec',
 
   // Firebase → Project settings → General → Your apps → Web app → firebaseConfig
   firebase: {
