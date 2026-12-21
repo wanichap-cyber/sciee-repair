@@ -1,6 +1,6 @@
 /* Service worker ของแอป SCiEE: รับแจ้งเตือนจาก Firebase และเก็บหน้าแอปไว้เปิดได้เร็ว */
 importScripts('config.js');
-const CACHE = 'sciee-v1';
+const CACHE = 'sciee-v2';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 
 const cfg = self.SCIEE || {};
@@ -13,11 +13,19 @@ if (cfg.firebase && cfg.firebase.apiKey) {
     firebase.messaging();
   } catch (e) { /* โหลด Firebase ไม่ได้ (ออฟไลน์): แอปยังเปิดได้ แต่ยังรับแจ้งเตือนไม่ได้ */ }
 }
-// สำรอง: แสดงแจ้งเตือนเองถ้าโหลด Firebase ไม่สำเร็จแต่มีข้อความเข้ามา
+// ตัวเลขบนไอคอนแอป (iPhone/iPad, Windows, Mac ที่ติดตั้งแอปแล้ว; Android แสดงเป็นจุดตามมือถือ)
+function setBadge(n) {
+  const nav = self.navigator;
+  if (!nav || !('setAppBadge' in nav)) return Promise.resolve();
+  n = Number(n) || 0;
+  return (n > 0 ? nav.setAppBadge(n) : nav.clearAppBadge()).catch(() => null);
+}
 self.addEventListener('push', e => {
-  if (self.firebase) return;
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = {}; }
   const n = d.notification || {}, data = d.data || {};
+  if (data.badge !== undefined) e.waitUntil(setBadge(data.badge));
+  // สำรอง: แสดงแจ้งเตือนเองถ้าโหลด Firebase ไม่สำเร็จแต่มีข้อความเข้ามา
+  if (self.firebase) return;
   if (!n.title) return;
   e.waitUntil(self.registration.showNotification(n.title, { body: n.body || '', icon: 'icons/icon-192.png', tag: data.ticketId || 'mrr', data: { url: data.url || self.registration.scope } }));
 });
